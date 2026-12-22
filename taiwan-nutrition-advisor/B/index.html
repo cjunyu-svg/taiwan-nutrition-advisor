@@ -1,247 +1,319 @@
 <!doctype html>
 <html lang="zh-Hant-TW">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <title>我的飲食顧問</title>
-<style>
-:root { font: 16px/1.6 system-ui,sans-serif; color: #233136; background: #f5f3e9; }
-* { box-sizing: border-box; }
-body { margin: 0; }
-main { width: min(100% - 2rem, 46rem); margin: 3rem auto; }
-header { padding: 0 0 .5rem; }
-h1 { font-size: clamp(2rem,6vw,3rem); margin: 0; line-height: 1.15; color: #1c463c; }
-h2 { font-size: 1.2rem; margin: 0 0 .9rem; }
-section { margin: 1rem 0; padding: 1.2rem; border-radius: 1.15rem; border: 1px solid #d6dbcd; background: #fffef9; }
-p { margin: .6rem 0; }
-label { display: block; margin-bottom: .8rem; font-weight: 600; }
-input, textarea, select { display: block; width: 100%; border: 1px solid #848f83; border-radius: .55rem; background: #fff; color: inherit; padding: .65rem; font: inherit; }
-textarea { resize: vertical; }
-button { font: inherit; font-weight: 650; padding: .6rem .95rem; border: 1px solid #20604e; border-radius: .6rem; background: #20604e; color: white; cursor: pointer; }
-button:disabled { opacity: .6; cursor: wait; }
-.secondary { background: transparent; color: #1c5446; }
-:focus-visible { outline: 3px solid #bd5b28; outline-offset: 3px; }
-.buttons, .split { display: flex; flex-wrap: wrap; gap: .55rem; }
-.split > label { flex: 1 1 10rem; }
-#result { white-space: pre-wrap; }
-.footnote { font-size: .9rem; }
-#status:empty, #records:empty { display: none; }
-[hidden] { display: none !important; }
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>我的飲食顧問</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<style>*{box-sizing:border-box} :root{font:16px/1.55 system-ui,sans-serif;color:#27372f;background:#f4f6f1} body{margin:0} main{max-width:1120px;margin:auto;padding:2.35rem 1.2rem}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}.top p{margin:.3rem 0 0;color:#4a6057}
+h1{font-size:clamp(2rem,4.5vw,3.15rem);margin:0;line-height:1.1;color:#164439}h2{margin:0 0 .85rem;color:#164439;font-size:1.32rem}h3{font-size:1rem;margin:1rem 0 .4rem} button,input,select,textarea{font:inherit}a{color:#1b5a46}
+nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:1.4rem 0;background:#e4ebe1;border-radius:.9rem;padding:.42rem}nav a{text-decoration:none;padding:.42rem .65rem;border-radius:.55rem;font-weight:650}nav a:hover{background:#f9fbf8}
+.workspace{display:grid;grid-template-columns:1fr 1.32fr;gap:.95rem;align-items:start}.card{background:#fffdf8;border:1px solid #d1dbd0;border-radius:1rem;padding:1.2rem;scroll-margin-top:1rem}fieldset{border:0;padding:0;margin:0 0 .8rem;min-width:0}legend,label{font-weight:650}legend{margin-bottom:.35rem}label{display:block;margin:.65rem 0}small{color:#495f56;font-weight:500}input:not([type=checkbox],[type=radio],[type=file]),textarea,select{display:block;width:100%;padding:.58rem .64rem;border-radius:.55rem;border:1px solid #7e9387;background:#fff;color:#26382e}textarea{resize:vertical}
+.choices,.chips,.row,.actions,.entry-actions,.two{display:flex;flex-wrap:wrap;gap:.45rem}.choices label{margin:0;padding:.35rem .55rem;border:1px solid #a6b8ac;border-radius:.5rem;font-weight:500}.choices label:has(input:checked){background:#deeee3;border-color:#367550}.two>label{flex:1 1 8rem}.row{align-items:stretch}.row input{flex:1 1 12rem}.chips{list-style:none;padding:0}.chips li{background:#eaf2e9;border-radius:.45rem;padding:.12rem .4rem}.chips button{border:0;background:none;color:#1e5644;padding:.22rem}.actions,.entry-actions{align-items:center}
+button,.file{display:inline-flex;align-items:center;justify-content:center;border:1px solid #28624b;border-radius:.5rem;background:#28624b;color:#fff;padding:.52rem .74rem;cursor:pointer;font-weight:650}button[disabled]{opacity:.62;cursor:wait}.secondary,.file{background:#fffdf8;color:#235a43}.file{position:relative;margin:0}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.file:focus-within,:focus-visible{outline:3px solid #a95024;outline-offset:2px}
+.help,.status,footer{font-size:.92rem;color:#3e554a;margin:.48rem 0}.status:empty{display:none}.records{padding-left:1.3rem;margin:.35rem 0}.records li{padding:.32rem 0;border-bottom:1px solid #dfe5dc}.records li:last-child{border:0}.result{padding:.65rem .75rem;border-left:4px solid #347259;background:#edf5ee;margin:.7rem 0}.result p{white-space:pre-wrap;margin:.25rem 0}.date-label{max-width:13rem} [hidden]{display:none!important}
+@media(max-width:760px){.workspace{grid-template-columns:1fr} main{padding:1.5rem .8rem}.card{padding:1rem}}
 </style>
 </head>
 <body>
-  <main>
-    <header>
-      <nav aria-label="網站方案"><a href="../">返回方案選擇</a></nav>
-<h1>我的飲食顧問｜B</h1>
-      <p id="mode"></p>
-    </header>
-    <form>
-      <section aria-labelledby="preferences">
-        <h2 id="preferences">飲食偏好</h2>
-        <label>飲食目標<input id="goal" maxlength="120" placeholder="例如少喝含糖飲料"></label>
-        <label>忌口或飲食限制<input id="avoids" maxlength="180" placeholder="例如不吃牛"></label>
-      </section>
-      <section aria-labelledby="meal">
-        <h2 id="meal">最近吃過的餐點</h2>
-        <label>日期<input id="date" type="date"></label>
-        <label>餐點內容<textarea id="items" maxlength="300" rows="3" placeholder="例如昨晚聚餐吃火鍋、火鍋料和甜點"></textarea></label>
-        <button id="add" type="button" class="secondary">記下這一餐</button>
-        <ul id="records"></ul>
-      </section>
-      <section aria-labelledby="next">
-        <h2 id="next">安排下一餐</h2>
-        <div class="split">
-          <label>可以去哪裡買<select id="setting">
-            <option value="convenience">便利商店</option>
-            <option value="restaurant">自助餐或外食</option>
-            <option value="home">家裡</option>
-          </select></label>
-          <label>想安排幾餐<select id="count"><option>1</option><option>2</option><option>3</option></select></label>
-        </div>
-        <label>這次的情況<textarea id="question" maxlength="220" rows="2" placeholder="例如旅行中，晚餐才能去自助餐店"></textarea></label>
-        <div class="buttons">
-          <button id="suggest" type="button">取得下一餐建議</button>
-          <button id="save" type="button" class="secondary">儲存偏好到此瀏覽器</button>
-          <button id="export" type="button" class="secondary">匯出 JSON 備份</button>
-          <button id="import" type="button" class="secondary">選取備份匯入</button>
-          <input id="backup" type="file" accept=".json,application/json" hidden>
-        </div>
-      </section>
-    </form>
-    <section id="result-section" aria-labelledby="result-title" hidden>
-      <h2 id="result-title">下一餐與後續安排</h2>
-      <p id="result"></p>
-      <div id="handoff" hidden>
-        <label>給 Agent 的摘要<textarea id="summary" rows="8" readonly></textarea></label>
-        <button id="copy" type="button" class="secondary">複製摘要</button>
-      </div>
-    </section>
-    <p id="status" role="status"></p>
-    <p class="footnote">公開示範請使用虛構資料。按下儲存後，資料保存在目前瀏覽器。</p>
-  </main>
-<script>
-globalThis.NUTRITION_MODE = "b";
-(function (root) {
-  'use strict';
-  const names = { convenience: '便利商店', restaurant: '自助餐或外食', home: '家裡' };
-  const meals = {
-    convenience: ['選一份主食、一份符合忌口的豆魚蛋肉與蔬菜；飲料可選水或無糖茶。', '可用品項不同時，看看營養標示，醬包依喜好與飲食限制酌量。', '到了可用餐的地方，回到平常的搭配與用餐時段。'],
-    restaurant: ['用一份主食、符合忌口的主菜和蔬菜搭配。口味較重時，可請店家把醬料另放。', '依行程選一餐容易取得的搭配，主菜按忌口替換。', '優先保持平常份量和用餐時間。'],
-    home: ['用手邊的主食、符合忌口的蛋白質與蔬菜搭一餐，按口味調味。', '可用剩餘食材換一種做法，例如清蒸或拌炒。', '按平常作息用餐，依食材與飢餓感調整。']
-  };
-  const trim = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
-  function entry(value) {
-    if (!value || typeof value !== 'object') return null;
-    const items = trim(value.items, 300);
-    if (!items) return null;
-    return { date: /^\d{4}-\d{2}-\d{2}$/.test(value.date) ? value.date : '', items };
-  }
-  function prepare(value) {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('資料格式不正確');
-    const records = Array.isArray(value.records) ? value.records.slice(-3).map(entry).filter(Boolean) : [];
-    return {
-      goal: trim(value.goal, 120), avoids: trim(value.avoids, 180), question: trim(value.question, 220),
-      setting: Object.hasOwn(names, value.setting) ? value.setting : 'convenience',
-      count: [1, 2, 3].includes(Number(value.count)) ? Number(value.count) : 1,
-      records
-    };
-  }
-  function advise(value) {
-    const data = prepare(value);
-    const recent = data.records.map(record => record.items).join(' ');
-    const focus = [];
-    if (/火鍋|醬|湯|重口味/.test(recent)) focus.push('前面有較重口味的餐點，下一餐可以選調味較易控制的搭配。');
-    if (/甜|奶茶|含糖/.test(recent + data.goal)) focus.push('下一餐飲料可換水或無糖飲品。');
-    if (data.avoids) focus.push('依已填寫的忌口挑選主菜；成分不明時先問店家。');
-    if (!focus.length) focus.push('按平常作息安排下一餐，依當下取得的食物微調。');
-    return [focus.join('\n'), ...meals[data.setting].slice(0, data.count).map((meal, index) =>
-      (index === 0 ? '下一餐' : '後續第 ' + (index + 1) + ' 餐') + '｜' + meal)].join('\n\n');
-  }
-  function handoff(value) {
-    const data = prepare(value);
-    return [
-      '請使用 taiwan-nutrition-advisor，依以下資料安排後續飲食。請先區分已吃過的餐點和未來建議。',
-      '飲食目標：' + (data.goal || '未提供'),
-      '忌口或限制：' + (data.avoids || '未提供'),
-      '近期已吃過：' + (data.records.map(record => [record.date, record.items].filter(Boolean).join(' ')).join('／') || '未提供'),
-      '下一餐可取得的選擇：' + names[data.setting],
-      '這次情況：' + (data.question || '未提供'),
-      '請安排 ' + data.count + ' 餐。依平常作息、可取得食材及既有飲食限制提出調整。資料僅用於這次回覆。'
-    ].join('\n');
-  }
-  root.Nutrition = { advise, entry, handoff, names, prepare };
-})(globalThis);
+<main>
+<header class="top"><div><h1>我的飲食顧問</h1><p id="mode-note"></p></div><a id="home" href="../">方案首頁</a></header>
+<nav aria-label="頁面區段"><a href="#settings">設定</a><a href="#meal">我的用餐</a><a href="#advice">用餐建議</a><a href="#order">用餐順序與注意事項</a></nav>
+<div class="workspace">
+<section id="settings" class="card">
+<h2>設定</h2>
+<fieldset><legend>飲食目標 <small>可複選</small></legend>
+<div id="goals" class="choices"></div>
+<label>自訂飲食目標<input id="custom-goal" maxlength="60" placeholder="例如外食多一份蔬菜"></label>
+</fieldset>
+<label>新增忌口或飲食限制 <small>每次新增一項</small></label>
+<form id="restriction-form" class="row"><input id="restriction" aria-label="忌口或飲食限制" maxlength="60" placeholder="例如不吃牛、對花生過敏"><button type="submit" class="secondary">新增限制</button></form>
+<ul id="restrictions" class="chips"></ul>
+<button id="save-settings" type="button" class="secondary">儲存設定</button>
+<div class="actions"><button id="export" type="button" class="secondary">匯出 JSON 備份</button><button id="import" type="button" class="secondary">匯入備份</button><input id="backup" type="file" accept=".json,application/json" hidden></div>
+<p id="settings-status" class="status" role="status"></p>
+</section>
+<section id="meal" class="card">
+<h2>我的用餐</h2>
+<label class="date-label">日期<input type="date" id="date"></label>
+<fieldset><legend>餐別</legend><div id="occasions" class="choices meals"></div></fieldset>
+<div class="entry-actions" aria-label="餐點輸入方式">
+<label class="file"><span>📷 拍照或選照片</span><input id="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label>
+<label class="file"><span>🎧 選擇語音檔</span><input id="audio" type="file" accept="audio/webm,audio/mpeg,audio/mp4,audio/wav,audio/ogg,.m4a,.mp3,.wav,.webm,.ogg"></label>
+<button id="record-audio" type="button" class="secondary">🎙 錄音辨識</button>
+</div>
+<p id="input-note" class="help"></p>
+<label>餐點內容 <small>可直接輸入或修改辨識草稿</small><textarea id="items" maxlength="600" rows="3" placeholder="例如火鍋、白飯半碗、甜奶茶一杯"></textarea></label>
+<div class="actions"><button id="save-meal" type="button">確認並記下這一餐</button><button id="sample" type="button" class="secondary">載入虛構範例</button></div>
+<p id="meal-status" class="status" role="status"></p>
+<h3>已記錄的餐點</h3><ol id="records" class="records"></ol>
+</section>
+<section id="advice" class="card">
+<h2>用餐建議</h2>
+<div class="two">
+<label>用餐地點<select id="setting"><option value="convenience">便利商店</option><option value="restaurant">自助餐或外食</option><option value="home">家裡</option></select></label>
+<label>安排餐數<select id="count"><option value="1">下一餐</option><option value="2">接下來 2 餐</option><option value="3">接下來 3 餐</option></select></label>
+</div>
+<label>想問的問題或目前情境<textarea id="question" maxlength="300" rows="2" placeholder="例如昨晚聚餐，今天午餐只能買超商"></textarea></label>
+<button id="suggest" type="button">取得用餐建議</button>
+<p id="advice-status" class="status" role="status"></p>
+<div id="advice-result" class="result" hidden></div>
+<div id="handoff" hidden><label>給 Agent 的摘要<textarea id="summary" rows="6" readonly></textarea></label><button id="copy" type="button" class="secondary">複製摘要</button></div>
+</section>
+<section id="order" class="card">
+<h2>用餐順序與注意事項</h2>
+<p id="order-empty" class="help">取得用餐建議後，這裡會顯示開餐前、用餐中與後續的做法。</p>
+<div id="order-result" hidden><h3>用餐順序</h3><ol id="order-list"></ol><h3>注意事項</h3><ul id="notes"></ul></div>
+</section>
+</div>
+<footer id="privacy"></footer>
+</main>
+<script>globalThis.NUTRITION_MODE="b";
+const goals=['均衡飲食','體重管理','控醣','少喝含糖飲料','低鈉','痛風保養','增加蔬菜','規律用餐'];
+const occasions=['早餐','午餐','下午茶','晚餐','宵夜','其他'];
+const settings={convenience:'便利商店',restaurant:'自助餐或外食',home:'家裡'};
+const clean=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+const tags=(v,n)=>Array.isArray(v)?[...new Set(v.slice(0,n).map(x=>clean(x,60)).filter(Boolean))]:[];
+function mealEntry(v){
+  const items=clean(v?.items,600);
+  if(!items)return null;
+  return {date:/^\d{4}-\d{2}-\d{2}$/.test(v.date)?v.date:'',occasion:occasions.includes(v.occasion)?v.occasion:'其他',items};
+}
+function normalize(v){
+  if(!v||typeof v!=='object'||Array.isArray(v)) throw new Error('資料格式不符');
+  return {goals:tags(v.goals,12),custom:clean(v.custom,60),limits:tags(v.limits,20),question:clean(v.question,300),
+    setting:Object.hasOwn(settings,v.setting)?v.setting:'convenience',count:[1,2,3].includes(Number(v.count))?Number(v.count):1,
+    records:Array.isArray(v.records)?v.records.slice(-3).map(mealEntry).filter(Boolean):[]};
+}
+function summary(data){
+  return ['請使用 taiwan-nutrition-advisor，以臺灣繁體中文提供用餐建議及用餐順序與注意事項。',
+    '飲食目標：'+([...data.goals,data.custom].filter(Boolean).join('、')||'未提供'),'飲食限制：'+(data.limits.join('、')||'未提供'),
+    '近期實際用餐：'+(data.records.map(r=>r.date+' '+r.occasion+' '+r.items).join('／')||'未提供'),
+    '下一餐地點：'+settings[data.setting]+'，安排 '+data.count+' 餐。','目前問題或情境：'+(data.question||'未提供'),
+    '依可取得的食物、忌口和原照護計畫給建議。資料只用於本次回覆。'].join('\n');
+}
+function localAdvice(d){
+  const meals={convenience:'在超商挑一份主食、一種符合忌口的豆魚蛋肉及一份方便取得的蔬菜。',restaurant:'選一份主食、一份符合忌口的主菜和蔬菜；可請店家醬料另放。',home:'用家中現有主食、符合忌口的蛋白質與蔬菜搭一餐，依口味調味。'};
+  const context=d.records.map(r=>r.items).concat(d.question,d.goals.join(' '),d.custom).join(' ');
+  const advice=['下一餐｜'+meals[d.setting]];
+  if(/火鍋|湯|滷汁|低鈉/.test(context)) advice.push('前面餐點口味較重或有低鈉目標時，這餐可從少加醬、少喝湯做起。');
+  if(/甜|含糖|奶茶|控醣/.test(context)) advice.push('飲料可從水或無糖茶選擇。');
+  if(d.count>1) advice.push('後續第 2 餐｜按平常用餐時段，換一種主菜或蔬菜，依現在能買到的食物調整。');
+  if(d.count>2) advice.push('後續第 3 餐｜回到平常能持續的份量與搭配，按飢餓感和行程微調。');
+  return {advice,order:['開餐前確認食材、調味與忌口，先把想吃的菜配成一餐。','用餐中依自己習慣搭配蔬菜、主菜與主食，慢慢吃並留意飽足感。','下一餐回到平常時段及份量，按實際飢餓程度調整。'],
+    notes:[...(d.limits.length?['挑選時注意：'+d.limits.join('、')+'。若過敏原或交叉接觸不明，先向店家確認。']:[]),'順序可依餐點和習慣調整；既有醫療飲食限制優先。','旅行或聚餐之後，維持平常的用餐節奏。']};
+}
 
-</script>
-<script>
-'use strict';
-const byId = id => document.getElementById(id);
-const { advise, entry, handoff, prepare } = globalThis.Nutrition;
-const mode = globalThis.NUTRITION_MODE;
-const labels = {
-  a: '依你的餐點紀錄，在此瀏覽器產生一般搭配。',
-  b: '在本機整理紀錄，再把摘要交給你選擇的 Agent。',
-  c: '可在網頁內取得 AI 建議。送出前會顯示這次的摘要。'
-};
-const storageKey = 'taiwan-nutrition-advisor-public-v220-' + mode;
-let stored = {};
-try { stored = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch {}
-let records = Array.isArray(stored.records) ? stored.records.slice(-100).map(entry).filter(Boolean) : [];
-const status = text => { byId('status').textContent = text; };
-function current() {
-  return prepare({
-    goal: byId('goal').value, avoids: byId('avoids').value, question: byId('question').value,
-    setting: byId('setting').value, count: byId('count').value, records
-  });
-}
-function persist() {
-  const { goal, avoids } = current();
-  try {
-    localStorage.setItem(storageKey, JSON.stringify({ goal, avoids, records }));
-    status('已在此瀏覽器儲存。');
-  } catch {
-    status('瀏覽器無法儲存。本次開啟期間仍可使用。');
+const id=n=>document.getElementById(n);
+const mode=globalThis.NUTRITION_MODE;
+const real=mode==='live';
+const key='taiwan-nutrition-advisor-layout-v2-'+mode;
+const oldKey=real?'taiwan-nutrition-advisor-private-v1-c':'taiwan-nutrition-advisor-public-v220-'+mode;
+const status=(where,text)=>{id(where+'-status').textContent=text;};
+const settingsLabel={a:'純網頁版 · 一般用餐搭配',b:'Agent 摘要版 · 先查看再自行分享',c:'C 無金鑰模擬版',live:'C 真實 AI 版 · Cloudflare Access'};
+id('mode-note').textContent=settingsLabel[mode];
+id('home').href=real?'https://cjunyu-svg.github.io/taiwan-nutrition-advisor/':'../';
+id('input-note').textContent=real?'支援相機、照片檔和語音。確認送出後由 OpenAI 辨識，辨識內容先填入草稿。':'公開示範：照片與語音會帶入虛構的辨識草稿，檔案留在你的裝置。';
+id('privacy').textContent=real?'餐點紀錄保留在此瀏覽器。取得 AI 建議前，可確認這次要送出的摘要。':'公開示範請使用虛構資料。設定與紀錄保留在此瀏覽器。';
+let stored={};
+try {
+  const current=localStorage.getItem(key);
+  if(current) stored=JSON.parse(current)||{};
+  else {
+    const old=JSON.parse(localStorage.getItem(oldKey)||'null');
+    if(old) stored={custom:old.goal,limits:old.avoids?[old.avoids]:[],records:old.records};
+  }
+} catch {}
+let limitations=tags(stored.limits,20);
+let records=Array.isArray(stored.records)?stored.records.slice(-100).map(mealEntry).filter(Boolean):[];
+const savedGoals=tags(stored.goals,12);
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+function choices(target, name, values, selected, type){
+  for(const value of values){
+    const label=document.createElement('label'),input=document.createElement('input');
+    input.type=type;input.name=name;input.value=value;input.checked=selected.includes(value);
+    label.append(input,document.createTextNode(' '+value));id(target).append(label);
   }
 }
-function renderRecords() {
-  const list = byId('records');
-  list.replaceChildren();
-  for (const record of records.slice(-3).reverse()) {
-    const item = document.createElement('li');
-    item.textContent = [record.date, record.items].filter(Boolean).join('　');
-    list.append(item);
+choices('goals','goal',goals,savedGoals,'checkbox');
+choices('occasions','occasion',occasions,['其他'],'radio');
+id('custom-goal').value=clean(stored.custom,60);
+id('date').value=today();
+function preferences(){
+  return {goals:Array.from(document.querySelectorAll('[name=goal]:checked'),x=>x.value),
+    custom:clean(id('custom-goal').value,60),limits:limitations};
+}
+function save(where){
+  try{
+    localStorage.setItem(key,JSON.stringify({...preferences(),records}));
+    status(where,where==='meal'?'已記下這一餐。':'已在此瀏覽器儲存設定。');
+  }catch{status(where,'瀏覽器無法保存，資料只在目前頁面可用。');}
+}
+function recordList(){
+  id('records').replaceChildren();
+  for(const record of records.slice(-8).reverse()){
+    const item=document.createElement('li'),label=document.createElement('strong');
+    label.textContent=[record.date,record.occasion].filter(Boolean).join(' · ');
+    item.append(label,document.createTextNode('　'+record.items));id('records').append(item);
+  }
+  if(!records.length){const item=document.createElement('li');item.textContent='尚未記錄餐點';id('records').append(item);}
+}
+function limitList(){
+  id('restrictions').replaceChildren();
+  for(const value of limitations){
+    const item=document.createElement('li'),remove=document.createElement('button');
+    remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','移除 '+value);
+    remove.addEventListener('click',()=>{limitations=limitations.filter(x=>x!==value);limitList();status('settings','已更新清單，可按儲存設定。');});
+    item.append(document.createTextNode(value+' '),remove);id('restrictions').append(item);
   }
 }
-byId('mode').textContent = labels[mode];
-byId('goal').value = stored.goal || '';
-byId('avoids').value = stored.avoids || '';
-byId('date').valueAsDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
-renderRecords();
-byId('add').addEventListener('click', () => {
-  const record = entry({ date: byId('date').value, items: byId('items').value });
-  if (!record) return status('請先輸入餐點內容。');
-  if (records.length >= 100) return status('已達此範本的 100 筆上限，請先匯出備份。');
-  records = [...records, record];
-  byId('items').value = '';
-  renderRecords();
-  persist();
+limitList();recordList();
+id('restriction-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const value=clean(id('restriction').value,60);
+  if(!value)return status('settings','請輸入忌口或飲食限制。');
+  if(limitations.includes(value))return status('settings','清單已包含這一項。');
+  if(limitations.length>=20)return status('settings','最多可新增 20 項限制。');
+  limitations=[...limitations,value];id('restriction').value='';limitList();status('settings','已加入清單，可按儲存設定。');
 });
-byId('save').addEventListener('click', persist);
-byId('suggest').addEventListener('click', async event => {
-  const data = current();
-  byId('result-section').hidden = false;
-  byId('result').textContent = advise(data);
-  byId('handoff').hidden = mode === 'a';
-  byId('summary').value = handoff(data);
-  status(mode === 'b' ? '可先檢查摘要，再複製給 Agent。' : '已按本機規則整理。');
+id('save-settings').addEventListener('click',()=>save('settings'));
+id('sample').addEventListener('click',()=>{
+  id('date').value=today();document.querySelector('[name=occasion][value=晚餐]').checked=true;
+  id('items').value='虛構餐點：聚餐吃火鍋、白飯半碗、甜點和甜奶茶。';
+  status('meal','已帶入虛構草稿。確認日期、餐別與餐點後可儲存。');
 });
-byId('copy').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(byId('summary').value);
-    status('摘要已複製。');
-  } catch {
-    byId('summary').focus();
-    byId('summary').select();
-    status('摘要已選取，可使用 Ctrl+C 複製。');
-  }
+id('save-meal').addEventListener('click',()=>{
+  const occasion=document.querySelector('[name=occasion]:checked')?.value;
+  const entry=mealEntry({date:id('date').value,occasion,items:id('items').value});
+  if(!entry?.date)return status('meal','請確認日期與餐點內容。');
+  if(records.length>=100)return status('meal','已達 100 筆上限。');
+  records=[...records,entry];recordList();id('items').value='';save('meal');
+});
+function list(el,values){
+  el.replaceChildren();
+  for(const value of values){const li=document.createElement('li');li.textContent=value;el.append(li);}
+}
+function render(result){
+  if(!['advice','order','notes'].every(k=>Array.isArray(result?.[k])&&result[k].every(x=>typeof x==='string'))) throw new Error('建議格式不完整。');
+  id('advice-result').replaceChildren();
+  for(const value of result.advice){const p=document.createElement('p');p.textContent=value;id('advice-result').append(p);}
+  list(id('order-list'),result.order);list(id('notes'),result.notes);
+  id('advice-result').hidden=false;id('order-empty').hidden=true;id('order-result').hidden=false;
+}
+async function post(path,body,contentType){
+  const options={method:'POST',body};
+  if(contentType)options.headers={'Content-Type':contentType};
+  const response=await fetch(path,options),data=await response.json();
+  if(!response.ok)throw new Error(data.error||'服務沒有回覆。');
+  return data;
+}
+id('suggest').addEventListener('click',async event=>{
+  const data=normalize({...preferences(),records,count:id('count').value,setting:id('setting').value,question:id('question').value});
+  render(localAdvice(data));
+  id('handoff').hidden=mode!=='b';id('summary').value=summary(data);
+  if(mode==='a')return status('advice','已依本機規則整理。');
+  if(mode==='b')return status('advice','可先查看下方摘要，再複製給 Agent。');
+  if(!window.confirm((real?'以下摘要將送到 OpenAI 取得建議。':'以下摘要會用於瀏覽器內的模擬。')+'是否繼續？\n\n'+summary(data)))return status('advice','已保留本機建議。');
+  if(!real)return status('advice','模擬回覆 · 未送出任何 AI 請求。');
+  const button=event.currentTarget;button.disabled=true;status('advice','正在取得 AI 建議。');
+  try{render(await post('/api/recommend',JSON.stringify(data),'application/json'));status('advice','已取得 AI 建議。');}
+  catch(error){status('advice','保留本機建議。'+error.message);}
+  finally{button.disabled=false;}
+});
+id('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(id('summary').value);status('advice','摘要已複製。');}
+  catch{id('summary').focus();id('summary').select();status('advice','摘要已選取，可使用 Ctrl+C 複製。');}
+});
+const mock={photo:'模擬照片辨識：白飯、便當主菜、炒高麗菜。主菜和份量請確認。',audio:'模擬語音辨識：這一餐吃了火鍋和一碗白飯，飲料喝無糖茶。'};
+let identifying=false;
+function draft(text){
+  if(!clean(text,600))throw new Error('沒有可用的辨識文字。');
+  id('items').value=[id('items').value.trim(),text.trim()].filter(Boolean).join('\n').slice(0,600);
+  status('meal',(real?'已帶入辨識草稿。':'已帶入模擬草稿，檔案未送出。')+'請核對內容再儲存。');
+}
+async function photoForUpload(file){
+  if(file.size<=750000 && ['image/png','image/jpeg','image/webp'].includes(file.type))return file;
+  const bitmap=await createImageBitmap(file);
+  try{
+    const scale=Math.min(1,1280/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.78));
+    if(!blob||blob.size>750000)throw new Error('照片太大，請裁切後再試。');
+    return new File([blob],'meal.jpg',{type:'image/jpeg'});
+  }finally{bitmap.close();}
+}
+async function recognize(kind,file){
+  if(identifying)return status('meal','請等候上一筆辨識。');
+  if(!real)return draft(mock[kind]);
+  const uploadLimit=kind==='photo'?16*1024*1024:4000000;
+  if(!file||file.size>uploadLimit)return status('meal',kind==='photo'?'請選擇不超過 16 MB 的照片。':'請選擇不超過 4 MB 的語音檔。');
+  if(!window.confirm((kind==='photo'?'選取的照片':'這段語音')+'將送到 OpenAI 辨識。辨識後先填入草稿。是否繼續？'))return status('meal','已取消，未送出檔案。');
+  identifying=true;status('meal','正在辨識。');
+  try{const body=new FormData();body.append('file',kind==='photo'?await photoForUpload(file):file);draft((await post('/api/'+kind,body)).draft);}
+  catch(error){status('meal',error.message);}
+  finally{identifying=false;}
+}
+for(const kind of ['photo','audio'])id(kind).addEventListener('change',async e=>{
+  const file=e.target.files?.[0];e.target.value='';if(file)await recognize(kind,file);
+});
+let recording=null;
+let requestingMic=false;
+const audioButton=id('record-audio');
+audioButton.addEventListener('click',async()=>{
+  if(!real){draft(mock.audio);return;}
+  if(recording?.state==='recording'){recording.stop();return;}
+  if(requestingMic||identifying)return;
+  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder!=='function')return status('meal','這個瀏覽器無法錄音，可改用語音檔或文字。');
+  requestingMic=true;let stream;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const recorder=new MediaRecorder(stream),chunks=[];
+    recorder.addEventListener('dataavailable',e=>{if(e.data.size)chunks.push(e.data);});
+    let timer;
+    recorder.addEventListener('stop',()=>{
+      clearTimeout(timer);stream.getTracks().forEach(track=>track.stop());recording=null;
+      audioButton.textContent='🎙 錄音辨識';
+      const mime=recorder.mimeType||'audio/webm';
+      const extension=mime.includes('mp4')?'m4a':mime.includes('ogg')?'ogg':'webm';
+      void recognize('audio',new File(chunks,'meal.'+extension,{type:mime.split(';')[0]}));
+    });
+    recorder.start();recording=recorder;audioButton.textContent='停止錄音並辨識';
+    timer=setTimeout(()=>{if(recorder.state==='recording')recorder.stop();},30000);
+    status('meal','錄音中，最多 30 秒。');
+  }catch{stream?.getTracks().forEach(track=>track.stop());status('meal','無法使用麥克風，可改上傳語音檔或直接輸入。');}
+  finally{requestingMic=false;}
 });
 
-byId('export').addEventListener('click', () => {
-  const { goal, avoids } = current();
-  const backup = { schemaVersion: 1, goal, avoids, records };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'nutrition-backup.json';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  status('已產生 JSON 備份。');
+
+id('export').addEventListener('click',()=>{
+  const data={schemaVersion:2,...preferences(),records};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  const link=document.createElement('a');link.href=url;link.download='nutrition-backup.json';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);status('settings','已產生 JSON 備份。');
 });
-byId('import').addEventListener('click', () => byId('backup').click());
-byId('backup').addEventListener('change', async event => {
-  const [file] = event.target.files;
-  event.target.value = '';
-  if (!file) return;
-  try {
-    if (file.size > 102400) throw new Error('備份超過 100 KB。');
-    const backup = JSON.parse(await file.text());
-    if (backup?.schemaVersion !== 1 || !Array.isArray(backup.records)) throw new Error('備份格式不相符。');
-    const imported = backup.records.slice(-100).map(entry).filter(Boolean);
-    const next = prepare(backup);
-    const merged = [...new Map([...records, ...imported].map(row => [JSON.stringify(row), row])).values()];
-    if (merged.length > 100) throw new Error('合併後會超過 100 筆，本次未匯入。');
-    if (!window.confirm('要把備份合併到此瀏覽器的飲食紀錄嗎？現有偏好會保留。')) return;
-    if (!byId('goal').value.trim()) byId('goal').value = next.goal;
-    if (!byId('avoids').value.trim()) byId('avoids').value = next.avoids;
-    records = merged;
-    renderRecords();
-    persist();
-  } catch (error) {
-    status(error.message || '讀取備份時發生問題。');
-  }
+id('import').addEventListener('click',()=>id('backup').click());
+id('backup').addEventListener('change',async event=>{
+  const file=event.target.files?.[0];event.target.value='';if(!file)return;
+  try{
+    if(file.size>250000)throw new Error('備份超過 250 KB。');
+    const data=JSON.parse(await file.text());
+    if(![1,2].includes(data?.schemaVersion)||!Array.isArray(data.records))throw new Error('備份格式不符。');
+    const incoming=data.records.map(mealEntry).filter(Boolean);
+    const merged=[...new Map([...records,...incoming].map(item=>[JSON.stringify(item),item])).values()];
+    if(merged.length>100)throw new Error('合併後會超過 100 筆。');
+    const newLimits=tags([...limitations,...(data.schemaVersion===1?[data.avoids]:tags(data.limits,20))],40);
+    if(newLimits.length>20)throw new Error('合併後會超過 20 項忌口或限制。');
+    if(!window.confirm('要把備份合併到目前瀏覽器的設定與紀錄嗎？'))return;
+    const newGoals=tags(data.goals,12);
+    for(const node of document.querySelectorAll('[name=goal]'))if(newGoals.includes(node.value))node.checked=true;
+    if(!id('custom-goal').value.trim())id('custom-goal').value=clean(data.custom||data.goal,60);
+    records=merged;limitations=newLimits;
+    limitList();recordList();save('settings');
+  }catch(error){status('settings',error.message||'讀取備份時發生問題。');}
 });
 
 </script>
