@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>營養飲食顧問｜網站方案</title>
+<style>
+:root { font: 16px/1.6 system-ui,sans-serif; color: #233136; background: #f5f3e9; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(100% - 2rem, 46rem); margin: 3rem auto; }
+header { padding: 0 0 .5rem; }
+h1 { font-size: clamp(2rem,6vw,3rem); margin: 0; line-height: 1.15; color: #1c463c; }
+h2 { font-size: 1.2rem; margin: 0 0 .9rem; }
+section { margin: 1rem 0; padding: 1.2rem; border-radius: 1.15rem; border: 1px solid #d6dbcd; background: #fffef9; }
+p { margin: .6rem 0; }
+label { display: block; margin-bottom: .8rem; font-weight: 600; }
+input, textarea, select { display: block; width: 100%; border: 1px solid #848f83; border-radius: .55rem; background: #fff; color: inherit; padding: .65rem; font: inherit; }
+textarea { resize: vertical; }
+button { font: inherit; font-weight: 650; padding: .6rem .95rem; border: 1px solid #20604e; border-radius: .6rem; background: #20604e; color: white; cursor: pointer; }
+button:disabled { opacity: .6; cursor: wait; }
+.secondary { background: transparent; color: #1c5446; }
+:focus-visible { outline: 3px solid #bd5b28; outline-offset: 3px; }
+.buttons, .split { display: flex; flex-wrap: wrap; gap: .55rem; }
+.split > label { flex: 1 1 10rem; }
+#result { white-space: pre-wrap; }
+.footnote { font-size: .9rem; }
+#status:empty, #records:empty { display: none; }
+[hidden] { display: none !important; }
+
+nav { display:grid; gap:1rem; margin:1.25rem 0; }
+nav a { display:block; padding:1.2rem; border-radius:1rem; border:1px solid #d6dbcd; background:#fffef9; color:#1c463c; text-decoration:none; }
+nav a:hover { border-color:#20604e; }
+nav strong { display:block; font-size:1.25rem; }
+</style>
+<main>
+  <header><h1>營養飲食顧問</h1><p>一個餐點紀錄，三種下一餐安排方式。</p></header>
+  <nav aria-label="選擇網站方案">
+    <a href="./A/"><strong>A．純網頁</strong>在瀏覽器記餐，依近期紀錄安排接下來的餐點。</a>
+    <a href="./B/"><strong>B．網頁與 Agent</strong>檢查餐點摘要，再自行複製給選擇的 Agent。</a>
+    <a href="./C/"><strong>C．無金鑰模擬</strong>體驗確認摘要及查看模擬回覆。資料不會傳給 AI 服務。</a>
+  </nav>
+  <p class="footnote">公開示範請使用虛構資料。各方案的紀錄留在目前瀏覽器。</p>
+</main>
+</html>

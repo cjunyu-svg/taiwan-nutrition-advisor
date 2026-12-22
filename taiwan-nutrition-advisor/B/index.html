@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>我的飲食顧問</title>
+<style>
+:root { font: 16px/1.6 system-ui,sans-serif; color: #233136; background: #f5f3e9; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(100% - 2rem, 46rem); margin: 3rem auto; }
+header { padding: 0 0 .5rem; }
+h1 { font-size: clamp(2rem,6vw,3rem); margin: 0; line-height: 1.15; color: #1c463c; }
+h2 { font-size: 1.2rem; margin: 0 0 .9rem; }
+section { margin: 1rem 0; padding: 1.2rem; border-radius: 1.15rem; border: 1px solid #d6dbcd; background: #fffef9; }
+p { margin: .6rem 0; }
+label { display: block; margin-bottom: .8rem; font-weight: 600; }
+input, textarea, select { display: block; width: 100%; border: 1px solid #848f83; border-radius: .55rem; background: #fff; color: inherit; padding: .65rem; font: inherit; }
+textarea { resize: vertical; }
+button { font: inherit; font-weight: 650; padding: .6rem .95rem; border: 1px solid #20604e; border-radius: .6rem; background: #20604e; color: white; cursor: pointer; }
+button:disabled { opacity: .6; cursor: wait; }
+.secondary { background: transparent; color: #1c5446; }
+:focus-visible { outline: 3px solid #bd5b28; outline-offset: 3px; }
+.buttons, .split { display: flex; flex-wrap: wrap; gap: .55rem; }
+.split > label { flex: 1 1 10rem; }
+#result { white-space: pre-wrap; }
+.footnote { font-size: .9rem; }
+#status:empty, #records:empty { display: none; }
+[hidden] { display: none !important; }
+
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <nav aria-label="網站方案"><a href="../">返回方案選擇</a></nav>
+<h1>我的飲食顧問｜B</h1>
+      <p id="mode"></p>
+    </header>
+    <form>
+      <section aria-labelledby="preferences">
+        <h2 id="preferences">飲食偏好</h2>
+        <label>飲食目標<input id="goal" maxlength="120" placeholder="例如少喝含糖飲料"></label>
+        <label>忌口或飲食限制<input id="avoids" maxlength="180" placeholder="例如不吃牛"></label>
+      </section>
+      <section aria-labelledby="meal">
+        <h2 id="meal">最近吃過的餐點</h2>
+        <label>日期<input id="date" type="date"></label>
+        <label>餐點內容<textarea id="items" maxlength="300" rows="3" placeholder="例如昨晚聚餐吃火鍋、火鍋料和甜點"></textarea></label>
+        <button id="add" type="button" class="secondary">記下這一餐</button>
+        <ul id="records"></ul>
+      </section>
+      <section aria-labelledby="next">
+        <h2 id="next">安排下一餐</h2>
+        <div class="split">
+          <label>可以去哪裡買<select id="setting">
+            <option value="convenience">便利商店</option>
+            <option value="restaurant">自助餐或外食</option>
+            <option value="home">家裡</option>
+          </select></label>
+          <label>想安排幾餐<select id="count"><option>1</option><option>2</option><option>3</option></select></label>
+        </div>
+        <label>這次的情況<textarea id="question" maxlength="220" rows="2" placeholder="例如旅行中，晚餐才能去自助餐店"></textarea></label>
+        <div class="buttons">
+          <button id="suggest" type="button">取得下一餐建議</button>
+          <button id="save" type="button" class="secondary">儲存偏好到此瀏覽器</button>
+          <button id="export" type="button" class="secondary">匯出 JSON 備份</button>
+          <button id="import" type="button" class="secondary">選取備份匯入</button>
+          <input id="backup" type="file" accept=".json,application/json" hidden>
+        </div>
+      </section>
+    </form>
+    <section id="result-section" aria-labelledby="result-title" hidden>
+      <h2 id="result-title">下一餐與後續安排</h2>
+      <p id="result"></p>
+      <div id="handoff" hidden>
+        <label>給 Agent 的摘要<textarea id="summary" rows="8" readonly></textarea></label>
+        <button id="copy" type="button" class="secondary">複製摘要</button>
+      </div>
+    </section>
+    <p id="status" role="status"></p>
+    <p class="footnote">公開示範請使用虛構資料。按下儲存後，資料保存在目前瀏覽器。</p>
+  </main>
+<script>
+globalThis.NUTRITION_MODE = "b";
+(function (root) {
+  'use strict';
+  const names = { convenience: '便利商店', restaurant: '自助餐或外食', home: '家裡' };
+  const meals = {
+    convenience: ['選一份主食、一份符合忌口的豆魚蛋肉與蔬菜；飲料可選水或無糖茶。', '可用品項不同時，看看營養標示，醬包依喜好與飲食限制酌量。', '到了可用餐的地方，回到平常的搭配與用餐時段。'],
+    restaurant: ['用一份主食、符合忌口的主菜和蔬菜搭配。口味較重時，可請店家把醬料另放。', '依行程選一餐容易取得的搭配，主菜按忌口替換。', '優先保持平常份量和用餐時間。'],
+    home: ['用手邊的主食、符合忌口的蛋白質與蔬菜搭一餐，按口味調味。', '可用剩餘食材換一種做法，例如清蒸或拌炒。', '按平常作息用餐，依食材與飢餓感調整。']
+  };
+  const trim = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
+  function entry(value) {
+    if (!value || typeof value !== 'object') return null;
+    const items = trim(value.items, 300);
+    if (!items) return null;
+    return { date: /^\d{4}-\d{2}-\d{2}$/.test(value.date) ? value.date : '', items };
+  }
+  function prepare(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('資料格式不正確');
+    const records = Array.isArray(value.records) ? value.records.slice(-3).map(entry).filter(Boolean) : [];
+    return {
+      goal: trim(value.goal, 120), avoids: trim(value.avoids, 180), question: trim(value.question, 220),
+      setting: Object.hasOwn(names, value.setting) ? value.setting : 'convenience',
+      count: [1, 2, 3].includes(Number(value.count)) ? Number(value.count) : 1,
+      records
+    };
+  }
+  function advise(value) {
+    const data = prepare(value);
+    const recent = data.records.map(record => record.items).join(' ');
+    const focus = [];
+    if (/火鍋|醬|湯|重口味/.test(recent)) focus.push('前面有較重口味的餐點，下一餐可以選調味較易控制的搭配。');
+    if (/甜|奶茶|含糖/.test(recent + data.goal)) focus.push('下一餐飲料可換水或無糖飲品。');
+    if (data.avoids) focus.push('依已填寫的忌口挑選主菜；成分不明時先問店家。');
+    if (!focus.length) focus.push('按平常作息安排下一餐，依當下取得的食物微調。');
+    return [focus.join('\n'), ...meals[data.setting].slice(0, data.count).map((meal, index) =>
+      (index === 0 ? '下一餐' : '後續第 ' + (index + 1) + ' 餐') + '｜' + meal)].join('\n\n');
+  }
+  function handoff(value) {
+    const data = prepare(value);
+    return [
+      '請使用 taiwan-nutrition-advisor，依以下資料安排後續飲食。請先區分已吃過的餐點和未來建議。',
+      '飲食目標：' + (data.goal || '未提供'),
+      '忌口或限制：' + (data.avoids || '未提供'),
+      '近期已吃過：' + (data.records.map(record => [record.date, record.items].filter(Boolean).join(' ')).join('／') || '未提供'),
+      '下一餐可取得的選擇：' + names[data.setting],
+      '這次情況：' + (data.question || '未提供'),
+      '請安排 ' + data.count + ' 餐。依平常作息、可取得食材及既有飲食限制提出調整。資料僅用於這次回覆。'
+    ].join('\n');
+  }
+  root.Nutrition = { advise, entry, handoff, names, prepare };
+})(globalThis);
+
+</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const { advise, entry, handoff, prepare } = globalThis.Nutrition;
+const mode = globalThis.NUTRITION_MODE;
+const labels = {
+  a: '依你的餐點紀錄，在此瀏覽器產生一般搭配。',
+  b: '在本機整理紀錄，再把摘要交給你選擇的 Agent。',
+  c: '可在網頁內取得 AI 建議。送出前會顯示這次的摘要。'
+};
+const storageKey = 'taiwan-nutrition-advisor-public-v220-' + mode;
+let stored = {};
+try { stored = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch {}
+let records = Array.isArray(stored.records) ? stored.records.slice(-100).map(entry).filter(Boolean) : [];
+const status = text => { byId('status').textContent = text; };
+function current() {
+  return prepare({
+    goal: byId('goal').value, avoids: byId('avoids').value, question: byId('question').value,
+    setting: byId('setting').value, count: byId('count').value, records
+  });
+}
+function persist() {
+  const { goal, avoids } = current();
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({ goal, avoids, records }));
+    status('已在此瀏覽器儲存。');
+  } catch {
+    status('瀏覽器無法儲存。本次開啟期間仍可使用。');
+  }
+}
+function renderRecords() {
+  const list = byId('records');
+  list.replaceChildren();
+  for (const record of records.slice(-3).reverse()) {
+    const item = document.createElement('li');
+    item.textContent = [record.date, record.items].filter(Boolean).join('　');
+    list.append(item);
+  }
+}
+byId('mode').textContent = labels[mode];
+byId('goal').value = stored.goal || '';
+byId('avoids').value = stored.avoids || '';
+byId('date').valueAsDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
+renderRecords();
+byId('add').addEventListener('click', () => {
+  const record = entry({ date: byId('date').value, items: byId('items').value });
+  if (!record) return status('請先輸入餐點內容。');
+  if (records.length >= 100) return status('已達此範本的 100 筆上限，請先匯出備份。');
+  records = [...records, record];
+  byId('items').value = '';
+  renderRecords();
+  persist();
+});
+byId('save').addEventListener('click', persist);
+byId('suggest').addEventListener('click', async event => {
+  const data = current();
+  byId('result-section').hidden = false;
+  byId('result').textContent = advise(data);
+  byId('handoff').hidden = mode === 'a';
+  byId('summary').value = handoff(data);
+  status(mode === 'b' ? '可先檢查摘要，再複製給 Agent。' : '已按本機規則整理。');
+});
+byId('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(byId('summary').value);
+    status('摘要已複製。');
+  } catch {
+    byId('summary').focus();
+    byId('summary').select();
+    status('摘要已選取，可使用 Ctrl+C 複製。');
+  }
+});
+
+byId('export').addEventListener('click', () => {
+  const { goal, avoids } = current();
+  const backup = { schemaVersion: 1, goal, avoids, records };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'nutrition-backup.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  status('已產生 JSON 備份。');
+});
+byId('import').addEventListener('click', () => byId('backup').click());
+byId('backup').addEventListener('change', async event => {
+  const [file] = event.target.files;
+  event.target.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 102400) throw new Error('備份超過 100 KB。');
+    const backup = JSON.parse(await file.text());
+    if (backup?.schemaVersion !== 1 || !Array.isArray(backup.records)) throw new Error('備份格式不相符。');
+    const imported = backup.records.slice(-100).map(entry).filter(Boolean);
+    const next = prepare(backup);
+    const merged = [...new Map([...records, ...imported].map(row => [JSON.stringify(row), row])).values()];
+    if (merged.length > 100) throw new Error('合併後會超過 100 筆，本次未匯入。');
+    if (!window.confirm('要把備份合併到此瀏覽器的飲食紀錄嗎？現有偏好會保留。')) return;
+    if (!byId('goal').value.trim()) byId('goal').value = next.goal;
+    if (!byId('avoids').value.trim()) byId('avoids').value = next.avoids;
+    records = merged;
+    renderRecords();
+    persist();
+  } catch (error) {
+    status(error.message || '讀取備份時發生問題。');
+  }
+});
+
+</script>
+</body>
+</html>
